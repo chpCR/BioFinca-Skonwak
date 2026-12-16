@@ -1,0 +1,30 @@
+{
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@supabase/supabase-js": "^2.120.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "lucide-vue-next": "^1.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vue": "^3.5.47",
+    "vue-router": "^4.6.5",
+    "vue-tsc": "^3.4.2"
+  },
+  "type": "module",
+  "scripts": {
+    "preflight": "node scripts/preflight.mjs",
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "test": "node --test tests/*.mjs",
+    "test:browser": "node scripts/browser.mjs",
+    "prepare:sql": "node scripts/prepare.mjs"
+  },
+  "private": true,
+  "devDependencies": {
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.10.3"
+  }
+}
