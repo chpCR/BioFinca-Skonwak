@@ -1,0 +1,728 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapeo de Policultivos Multiestrato — BioFinca Skönwak</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#9A5B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'ink-obsidian': '#0A0D0B',
+        'light-primary': '#005D42',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#047857',
+        'light-on-primary-container': '#9FFDD3',
+        'light-secondary': '#006E2D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#7CF994',
+        'light-on-secondary-container': '#007230',
+        'light-tertiary': '#863933',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A45049',
+        'light-on-tertiary-container': '#FFE4E0',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAF6',
+        'light-on-background': '#191C1A',
+        'light-surface': '#F8FAF6',
+        'light-surface-dim': '#D9DBD7',
+        'light-surface-bright': '#F8FAF6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F0',
+        'light-surface-container': '#EDEEEA',
+        'light-surface-container-high': '#E7E9E5',
+        'light-surface-container-highest': '#E1E3DF',
+        'light-on-surface': '#191C1A',
+        'light-surface-variant': '#D9E5DD',
+        'light-on-surface-variant': '#3E4943',
+        'light-outline': '#6E7A73',
+        'light-outline-variant': '#BDC9C1',
+        'light-inverse-surface': '#2E312F',
+        'light-inverse-on-surface': '#F0F1ED',
+        'light-inverse-primary': '#7BD8B1',
+        'dark-primary': '#7BD8B1',
+        'dark-on-primary': '#003827',
+        'dark-primary-container': '#047857',
+        'dark-on-primary-container': '#9FFDD3',
+        'dark-secondary': '#62DF7D',
+        'dark-on-secondary': '#003914',
+        'dark-secondary-container': '#1CA64D',
+        'dark-on-secondary-container': '#00250B',
+        'dark-tertiary': '#FFB4AC',
+        'dark-on-tertiary': '#5B1916',
+        'dark-tertiary-container': '#A45049',
+        'dark-on-tertiary-container': '#FFE4E0',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111412',
+        'dark-on-background': '#E1E3DF',
+        'dark-surface': '#111412',
+        'dark-surface-dim': '#111412',
+        'dark-surface-bright': '#373A37',
+        'dark-surface-container-lowest': '#0C0F0D',
+        'dark-surface-container-low': '#191C1A',
+        'dark-surface-container': '#1D201E',
+        'dark-surface-container-high': '#282B28',
+        'dark-surface-container-highest': '#323533',
+        'dark-on-surface': '#E1E3DF',
+        'dark-surface-variant': '#3E4943',
+        'dark-on-surface-variant': '#BDC9C1',
+        'dark-outline': '#88938C',
+        'dark-outline-variant': '#3E4943',
+        'dark-inverse-surface': '#E1E3DF',
+        'dark-inverse-on-surface': '#2E312F',
+        'dark-inverse-primary': '#006C4E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&amp;family=Source+Sans+3:wght@400;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sidebar (Shell Parity) -->
+    <aside id="app-sidebar" class="hidden lg:flex lg:flex-col w-64 shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant min-h-[1024px] justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">forest</span>
+          </div>
+          <div class="min-w-0">
+            <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">BioFinca Skönwak</p>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Talamanca · BD 13 Tablas</p>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Módulos principales" class="flex flex-col gap-gutter-xs">
+          <a href="../resumen_general_y_trazabilidad/code.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Resumen y trazabilidad</span>
+          </a>
+          <a href="../mapeo_de_policultivos_multiestrato/code.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-variant text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">park</span>
+            <span data-design-text-token="label-lg">Parcelas multiestrato</span>
+          </a>
+          <a href="../formulaci_n_y_trazabilidad_de_bioinsumos/code.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">science</span>
+            <span data-design-text-token="label-lg">Biofábrica y MM</span>
+          </a>
+          <a href="../resumen_general_y_trazabilidad/code.html?vista=aplicaciones" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg">Aplicaciones y auditoría</span>
+          </a>
+          <a href="../resumen_general_y_trazabilidad/code.html?vista=suelos" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">eco</span>
+            <span data-design-text-token="label-lg">Salud edáfica y plagas</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Farm Context Footer -->
+      <div class="p-gutter-lg border-t border-light-outline-variant">
+        <div class="bg-light-surface-container-low rounded p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Finca Skönwak Central</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Sincronizado" class="inline-block w-2.5 h-2.5 rounded-full bg-light-secondary"></span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">24.6 ha · 4 parcelas activas</p>
+          <p data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary">USDA-CR-2026-089</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header (Shell Parity) -->
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md sticky top-0 z-20">
+        <div class="flex items-center gap-gutter-md">
+          <button id="mobile-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Abrir menú lateral" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Mapeo de policultivos multiestrato</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Sucesión forestal dirigida, coexistencia vertical de especies y transición con bosque primario</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary px-gutter-md py-gutter-sm rounded transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Registrar aplicación</span>
+          </button>
+
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary px-gutter-md py-gutter-sm rounded transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">download</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Exportar dossier UE/USDA</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Parcel Selector & Ecological Summary Strip -->
+        <section aria-label="Selector de parcela Skönwak" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+            <div role="tablist" aria-label="Parcelas agroforestales" class="flex flex-wrap items-center gap-gutter-lg border-b border-light-outline-variant">
+              <button role="tab" id="tab-sk01" aria-selected="true" tabindex="0" data-parcel-id="sk01" class="parcel-selector pb-gutter-sm border-b-2 border-light-primary text-light-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">SK-01 Norte (4.8 ha)</span>
+              </button>
+              <button role="tab" id="tab-sk02" aria-selected="false" tabindex="-1" data-parcel-id="sk02" class="parcel-selector pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">SK-02 Ribera (6.2 ha)</span>
+              </button>
+              <button role="tab" id="tab-sk03" aria-selected="false" tabindex="-1" data-parcel-id="sk03" class="parcel-selector pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">SK-03 Transición Bosque (8.4 ha)</span>
+              </button>
+              <button role="tab" id="tab-sk04" aria-selected="false" tabindex="-1" data-parcel-id="sk04" class="parcel-selector pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">SK-04 Naciente (5.2 ha)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Diversidad (Índice Shannon H&#39;)</span>
+              <span id="metric-shannon" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface tabular-nums">3.42 · 18 especies</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Cobertura de dosel</span>
+              <span id="metric-canopy" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface tabular-nums">68% sombra regulada</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Etapa sucesional</span>
+              <span id="metric-succession" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface tabular-nums">Año 9 · Secundaria avanzada</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Transición bosque primario</span>
+              <span id="metric-border" data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Corredor simbiótico continuo</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Spatial Vertical Profile + Stratum Inspector -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch">
+
+          <!-- Left: Vertical Profile & Spatial Map -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="xl:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex flex-wrap items-start justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Perfil vertical y gradiente al bosque primario</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Selecciona un estrato para inspeccionar su composición florística y manejo sucesional</p>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant">0 m → 28 m</span>
+            </header>
+
+            <!-- Interactive Vertical Strata Diagram -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-stretch">
+              <!-- 4 Strata Interactive Layers -->
+              <div class="md:col-span-9 flex flex-col gap-gutter-sm">
+                <button type="button" data-stratum="dosel" class="stratum-btn text-left p-gutter-md rounded border-2 border-light-primary bg-light-surface-variant flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+                  <div class="flex items-center gap-gutter-md">
+                    <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">park</span>
+                    <div>
+                      <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Estrato 1 · Dosel maderable</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">18–25 m · Laurel, Cedro amargo, Gavilán</p>
+                    </div>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary tabular-nums whitespace-nowrap">48 ind/ha</span>
+                </button>
+
+                <button type="button" data-stratum="medio" class="stratum-btn text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+                  <div class="flex items-center gap-gutter-md">
+                    <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">nature</span>
+                    <div>
+                      <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Estrato 2 · Medio frutal</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">6–14 m · Pejibaye, Aguacate criollo, Zapote</p>
+                    </div>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums whitespace-nowrap">115 ind/ha</span>
+                </button>
+
+                <button type="button" data-stratum="sotobosque" class="stratum-btn text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+                  <div class="flex items-center gap-gutter-md">
+                    <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">spa</span>
+                    <div>
+                      <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Estrato 3 · Sotobosque productivo</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">1.5–5 m · Cacao criollo, Plátano, Banano dátil</p>
+                    </div>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums whitespace-nowrap">640 ind/ha</span>
+                </button>
+
+                <button type="button" data-stratum="cobertura" class="stratum-btn text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+                  <div class="flex items-center gap-gutter-md">
+                    <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">grass</span>
+                    <div>
+                      <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Estrato 4 · Cobertura viva y suelo</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">0–0.6 m · Maní forrajero, Mucuna, Hojarasca</p>
+                    </div>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums whitespace-nowrap">94% cob.</span>
+                </button>
+              </div>
+
+              <!-- Primary Forest Symbiotic Transition Column -->
+              <div class="md:col-span-3 rounded border border-light-outline-variant bg-light-inverse-surface text-light-inverse-on-surface p-gutter-md flex flex-col justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="material-symbols-outlined text-light-inverse-primary text-headline-md" aria-hidden="true">forest</span>
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-light-inverse-on-surface">Bosque primario</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-inverse-on-surface">Transición simbiótica sin frontera rígida</p>
+                </div>
+                <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-inverse-primary">Captura MM activa</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-inverse-on-surface">Zona Amort. 35 m</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Right: Stratum Inspector -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="xl:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h2 id="inspector-title" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Estrato 1 · Dosel maderable</h2>
+                  <p id="inspector-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Regulación térmica, captura de carbono y estructura superior</p>
+                </div>
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                  <span id="inspector-badge" data-design-text-token="label-md" class="font-label text-label-md">Equilibrio</span>
+                </span>
+              </header>
+
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Densidad actual</p>
+                  <p id="inspector-density" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface tabular-nums">48 ind/ha</p>
+                </div>
+                <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Último bioinsumo</p>
+                  <p id="inspector-batch" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary">Sin aplicación</p>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Especies registradas en este estrato</p>
+                <ul id="inspector-species" class="flex flex-col gap-gutter-xs text-body-md font-body text-light-on-surface-variant">
+                  <li class="flex items-center justify-between py-gutter-xs border-b border-light-outline-variant">
+                    <span>Laurel (<em class="italic">Cordia alliodora</em>)</span>
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums">22 ind/ha</span>
+                  </li>
+                  <li class="flex items-center justify-between py-gutter-xs border-b border-light-outline-variant">
+                    <span>Cedro amargo (<em class="italic">Cedrela odorata</em>)</span>
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums">14 ind/ha</span>
+                  </li>
+                  <li class="flex items-center justify-between py-gutter-xs">
+                    <span>Gavilán (<em class="italic">Pentaclethra macroloba</em>)</span>
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums">12 ind/ha</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Poda de regulación programada: Ene 2027</span>
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low px-gutter-md py-gutter-sm rounded transition-colors duration-state-change">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Registrar poda</span>
+              </button>
+            </footer>
+          </article>
+
+        </section>
+
+        <!-- Bottom Table: Species Inventory & Succession Matrix -->
+        <section aria-label="Inventario de especies por estrato y sucesión" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Inventario de policultivos y evolución sucesional</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Registro de coexistencia multiestrato vinculado a bitácoras de manejo y control biológico</p>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant tabular-nums">5 especies clave mostradas</span>
+          </div>
+
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Especie</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Estrato vertical</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant text-right">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Densidad</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Etapa sucesional</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Último manejo / Batch</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Estado</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Cacao criollo Talamanca</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant italic">Theobroma cacao</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">3. Sotobosque (1.5–5 m)</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">410 ind/ha</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Productiva estable (Año 7)</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary">MM-2026-039</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant">
+                        <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Óptimo</span>
+                      </span>
+                    </td>
+                  </tr>
+
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Pejibaye sin espina</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant italic">Bactris gasipaes</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">2. Medio frutal (6–14 m)</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">65 ind/ha</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Secundaria productiva</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary">BL-2026-019</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant">
+                        <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Óptimo</span>
+                      </span>
+                    </td>
+                  </tr>
+
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Plátano Curraré</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant italic">Musa paradisiaca</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">3. Sotobosque (1.5–5 m)</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">230 ind/ha</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Pionera de sombra</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary">CM-2026-008</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container">
+                        <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Deshije pendiente</span>
+                      </span>
+                    </td>
+                  </tr>
+
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Laurel negro</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant italic">Cordia alliodora</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">1. Dosel maderable (18–25 m)</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">22 ind/ha</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Clímax maderable (Año 9)</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Poda de realce 2025</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant">
+                        <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Equilibrio</span>
+                      </span>
+                    </td>
+                  </tr>
+
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Maní forrajero</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant italic">Arachis pintoi</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">4. Cobertura viva (0–0.6 m)</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">94% cob.</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Fijadora de nitrógeno</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary">MM-2026-037</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant">
+                        <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Activo</span>
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const strataData = {
+        dosel: {
+          title: 'Estrato 1 · Dosel maderable',
+          subtitle: 'Regulación térmica, captura de carbono y estructura superior',
+          badge: 'Equilibrio',
+          density: '48 ind/ha',
+          batch: 'Sin aplicación',
+          species: [
+            ['Laurel (Cordia alliodora)', '22 ind/ha'],
+            ['Cedro amargo (Cedrela odorata)', '14 ind/ha'],
+            ['Gavilán (Pentaclethra macroloba)', '12 ind/ha']
+          ]
+        },
+        medio: {
+          title: 'Estrato 2 · Medio frutal',
+          subtitle: 'Diversificación alimentaria y sombra filtrada sobre cacao',
+          badge: 'Óptimo',
+          density: '115 ind/ha',
+          batch: 'BL-2026-019',
+          species: [
+            ['Pejibaye sin espina (Bactris gasipaes)', '65 ind/ha'],
+            ['Aguacate criollo (Persea americana)', '30 ind/ha'],
+            ['Zapote (Pouteria sapota)', '20 ind/ha']
+          ]
+        },
+        sotobosque: {
+          title: 'Estrato 3 · Sotobosque productivo',
+          subtitle: 'Núcleo económico orgánico con control biológico integrado',
+          badge: 'Controlado',
+          density: '640 ind/ha',
+          batch: 'MM-2026-039',
+          species: [
+            ['Cacao criollo Talamanca (Theobroma cacao)', '410 ind/ha'],
+            ['Plátano Curraré (Musa paradisiaca)', '150 ind/ha'],
+            ['Banano dátil (Musa acuminata)', '80 ind/ha']
+          ]
+        },
+        cobertura: {
+          title: 'Estrato 4 · Cobertura viva y suelo',
+          subtitle: 'Protección contra erosión hídrica y fijación biológica de N₂',
+          badge: 'Activo',
+          density: '94% cob.',
+          batch: 'MM-2026-037',
+          species: [
+            ['Maní forrajero (Arachis pintoi)', '62% cob.'],
+            ['Mucuna pruriens', '20% cob.'],
+            ['Hojarasca sucesional natural', '12% cob.']
+          ]
+        }
+      };
+
+      const stratumBtns = document.querySelectorAll('.stratum-btn');
+      const titleEl = document.getElementById('inspector-title');
+      const subtitleEl = document.getElementById('inspector-subtitle');
+      const badgeEl = document.getElementById('inspector-badge');
+      const densityEl = document.getElementById('inspector-density');
+      const batchEl = document.getElementById('inspector-batch');
+      const speciesEl = document.getElementById('inspector-species');
+
+      stratumBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-stratum');
+          const data = strataData[key];
+          if (!data) return;
+
+          stratumBtns.forEach((b) => {
+            if (b === btn) {
+              b.classList.add('border-2', 'border-light-primary', 'bg-light-surface-variant');
+              b.classList.remove('border', 'border-light-outline-variant', 'bg-light-surface-container-low');
+            } else {
+              b.classList.remove('border-2', 'border-light-primary', 'bg-light-surface-variant');
+              b.classList.add('border', 'border-light-outline-variant', 'bg-light-surface-container-low');
+            }
+          });
+
+          titleEl.textContent = data.title;
+          subtitleEl.textContent = data.subtitle;
+          badgeEl.textContent = data.badge;
+          densityEl.textContent = data.density;
+          batchEl.textContent = data.batch;
+          speciesEl.innerHTML = data.species
+            .map(([name, val], i) => {
+              const borderClass = i < data.species.length - 1 ? 'border-b border-light-outline-variant' : '';
+              return `<li class="flex items-center justify-between py-gutter-xs ${borderClass}"><span>${name}</span><span class="font-mono text-mono-md text-light-on-surface tabular-nums">${val}</span></li>`;
+            })
+            .join('');
+        });
+      });
+
+      const parcelData = {
+        sk01: ['3.42 · 18 especies', '68% sombra regulada', 'Año 9 · Secundaria avanzada', 'Corredor simbiótico continuo'],
+        sk02: ['3.18 · 15 especies', '74% sombra ribereña', 'Año 6 · Transición hídrica', 'Zona de amortiguamiento río'],
+        sk03: ['3.85 · 24 especies', '82% dosel cerrado', 'Año 14 · Bosque secundario', 'Captura directa de MM'],
+        sk04: ['3.29 · 16 especies', '64% sombra media', 'Año 5 · Sucesión temprana', 'Protección de naciente']
+      };
+
+      const parcelBtns = document.querySelectorAll('.parcel-selector');
+      parcelBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-parcel-id');
+          const vals = parcelData[id];
+          if (!vals) return;
+
+          parcelBtns.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+            b.setAttribute('tabindex', active ? '0' : '-1');
+            if (active) {
+              b.classList.add('border-light-primary', 'text-light-primary');
+              b.classList.remove('border-transparent', 'text-light-on-surface-variant');
+            } else {
+              b.classList.remove('border-light-primary', 'text-light-primary');
+              b.classList.add('border-transparent', 'text-light-on-surface-variant');
+            }
+          });
+
+          document.getElementById('metric-shannon').textContent = vals[0];
+          document.getElementById('metric-canopy').textContent = vals[1];
+          document.getElementById('metric-succession').textContent = vals[2];
+          document.getElementById('metric-border').textContent = vals[3];
+        });
+      });
+    })();
+  </script>
+
+
+<script src="../campo.js"></script></body></html>

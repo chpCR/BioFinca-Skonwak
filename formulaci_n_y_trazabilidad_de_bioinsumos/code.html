@@ -1,0 +1,747 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formulación y Trazabilidad de Bioinsumos — BioFinca Skönwak</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#9A5B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'ink-obsidian': '#0A0D0B',
+        'light-primary': '#005D42',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#047857',
+        'light-on-primary-container': '#9FFDD3',
+        'light-secondary': '#006E2D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#7CF994',
+        'light-on-secondary-container': '#007230',
+        'light-tertiary': '#863933',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A45049',
+        'light-on-tertiary-container': '#FFE4E0',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAF6',
+        'light-on-background': '#191C1A',
+        'light-surface': '#F8FAF6',
+        'light-surface-dim': '#D9DBD7',
+        'light-surface-bright': '#F8FAF6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F0',
+        'light-surface-container': '#EDEEEA',
+        'light-surface-container-high': '#E7E9E5',
+        'light-surface-container-highest': '#E1E3DF',
+        'light-on-surface': '#191C1A',
+        'light-surface-variant': '#D9E5DD',
+        'light-on-surface-variant': '#3E4943',
+        'light-outline': '#6E7A73',
+        'light-outline-variant': '#BDC9C1',
+        'light-inverse-surface': '#2E312F',
+        'light-inverse-on-surface': '#F0F1ED',
+        'light-inverse-primary': '#7BD8B1',
+        'dark-primary': '#7BD8B1',
+        'dark-on-primary': '#003827',
+        'dark-primary-container': '#047857',
+        'dark-on-primary-container': '#9FFDD3',
+        'dark-secondary': '#62DF7D',
+        'dark-on-secondary': '#003914',
+        'dark-secondary-container': '#1CA64D',
+        'dark-on-secondary-container': '#00250B',
+        'dark-tertiary': '#FFB4AC',
+        'dark-on-tertiary': '#5B1916',
+        'dark-tertiary-container': '#A45049',
+        'dark-on-tertiary-container': '#FFE4E0',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111412',
+        'dark-on-background': '#E1E3DF',
+        'dark-surface': '#111412',
+        'dark-surface-dim': '#111412',
+        'dark-surface-bright': '#373A37',
+        'dark-surface-container-lowest': '#0C0F0D',
+        'dark-surface-container-low': '#191C1A',
+        'dark-surface-container': '#1D201E',
+        'dark-surface-container-high': '#282B28',
+        'dark-surface-container-highest': '#323533',
+        'dark-on-surface': '#E1E3DF',
+        'dark-surface-variant': '#3E4943',
+        'dark-on-surface-variant': '#BDC9C1',
+        'dark-outline': '#88938C',
+        'dark-outline-variant': '#3E4943',
+        'dark-inverse-surface': '#E1E3DF',
+        'dark-inverse-on-surface': '#2E312F',
+        'dark-inverse-primary': '#006C4E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&amp;family=Source+Sans+3:wght@400;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sidebar (Shell Parity) -->
+    <aside id="app-sidebar" class="hidden lg:flex lg:flex-col w-64 shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant min-h-[1024px] justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">forest</span>
+          </div>
+          <div class="min-w-0">
+            <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">BioFinca Skönwak</p>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Talamanca · BD 13 Tablas</p>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Módulos principales" class="flex flex-col gap-gutter-xs">
+          <a href="../resumen_general_y_trazabilidad/code.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Resumen y trazabilidad</span>
+          </a>
+          <a href="../mapeo_de_policultivos_multiestrato/code.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">park</span>
+            <span data-design-text-token="label-lg">Parcelas multiestrato</span>
+          </a>
+          <a href="../formulaci_n_y_trazabilidad_de_bioinsumos/code.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-variant text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">science</span>
+            <span data-design-text-token="label-lg">Biofábrica y MM</span>
+          </a>
+          <a href="../resumen_general_y_trazabilidad/code.html?vista=aplicaciones" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg">Aplicaciones y auditoría</span>
+          </a>
+          <a href="../resumen_general_y_trazabilidad/code.html?vista=suelos" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">eco</span>
+            <span data-design-text-token="label-lg">Salud edáfica y plagas</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Farm Context Footer -->
+      <div class="p-gutter-lg border-t border-light-outline-variant">
+        <div class="bg-light-surface-container-low rounded p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Finca Skönwak Central</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Sincronizado" class="inline-block w-2.5 h-2.5 rounded-full bg-light-secondary"></span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">24.6 ha · 4 parcelas activas</p>
+          <p data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary">USDA-CR-2026-089</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header (Shell Parity) -->
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md sticky top-0 z-20">
+        <div class="flex items-center gap-gutter-md">
+          <button id="mobile-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Abrir menú lateral" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Formulación y trazabilidad de bioinsumos</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Captura de Microorganismos de Montaña (MM), bioles, caldos y control de lotes descontables</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary px-gutter-md py-gutter-sm rounded transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Registrar aplicación</span>
+          </button>
+
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary px-gutter-md py-gutter-sm rounded transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">download</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Exportar dossier UE/USDA</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- KPI Row -->
+        <section aria-label="Indicadores de biofábrica" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Lotes en maduración</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Fermentación anaeróbica</p>
+              </div>
+              <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">hourglass_top</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
+                <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums whitespace-nowrap">2 lotes</p>
+                <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">Día 18 máx.</span>
+                </span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">400 L totales en tanques</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Stock listo para campo</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Disponible para descuento</p>
+              </div>
+              <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">inventory_2</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">240 L</p>
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">Validado</span>
+                </span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">4 lotes liberados · 0 vencidos</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Costo promedio / litro</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Insumos y mano de obra</p>
+              </div>
+              <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">payments</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">₡340,00 / L</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary tabular-nums">-11.4% vs compra comercial</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Calidad biotecnológica</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Curvas de pH y temperatura</p>
+              </div>
+              <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">verified</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">100%</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">18 lotes aprobados en 2026</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Middle 12-Col Split: Active Batches + Technical Formula Memory -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch">
+
+          <!-- Left: Batch Queue -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="xl:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex flex-wrap items-start justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Lotes de bioinsumos (Batch)</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Selecciona un lote para consultar su receta, materias primas y parámetros</p>
+              </div>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-md py-gutter-sm rounded transition-colors duration-state-change">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Nuevo lote MM</span>
+              </button>
+            </header>
+
+            <!-- Filter Tabs -->
+            <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+              <div role="tablist" aria-label="Filtrar lotes por tipo" class="flex flex-wrap items-center gap-gutter-lg border-b border-light-outline-variant">
+                <button role="tab" aria-selected="true" tabindex="0" data-filter="all" class="batch-filter pb-gutter-sm border-b-2 border-light-primary text-light-primary transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Todos (4)</span>
+                </button>
+                <button role="tab" aria-selected="false" tabindex="-1" data-filter="mm" class="batch-filter pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">MM Autóctonos</span>
+                </button>
+                <button role="tab" aria-selected="false" tabindex="-1" data-filter="biol" class="batch-filter pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Bioles</span>
+                </button>
+                <button role="tab" aria-selected="false" tabindex="-1" data-filter="caldo" class="batch-filter pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Caldos minerales</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Batch Cards -->
+            <div class="flex flex-col gap-gutter-sm">
+              <button type="button" data-batch="MM-2026-041" data-category="mm" class="batch-btn text-left p-gutter-md rounded border-2 border-light-primary bg-light-surface-variant flex flex-col gap-gutter-sm transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-sm w-full">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">MM-2026-041</span>
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">MM Líquido Activado</span>
+                  </div>
+                  <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Día 18 / 21</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Captura en bosque primario SK-03 · pH 3.8 · 24.5 °C · 200 L en maduración</p>
+              </button>
+
+              <button type="button" data-batch="BL-2026-019" data-category="biol" class="batch-btn text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary flex flex-col gap-gutter-sm transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-sm w-full">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary">BL-2026-019</span>
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Biol Enriquecido Mineral</span>
+                  </div>
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">185 L disp.</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Fórmula BL-v3.1 · pH 4.2 · 23.1 °C · Descontados 90 L en SK-01</p>
+              </button>
+
+              <button type="button" data-batch="CM-2026-008" data-category="caldo" class="batch-btn text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary flex flex-col gap-gutter-sm transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-sm w-full">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary">CM-2026-008</span>
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Caldo Sulfocálcico</span>
+                  </div>
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">55 L disp.</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Fórmula CS-v1.4 · 30 °Bé estable · Control Moniliasis en SK-02</p>
+              </button>
+
+              <button type="button" data-batch="MM-2026-039" data-category="mm" class="batch-btn text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary flex flex-col gap-gutter-sm transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-sm w-full">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary">MM-2026-039</span>
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">MM Sólido → Líquido</span>
+                  </div>
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">80 L disp.</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Captura en bosque primario SK-03 · pH 3.6 · Aplicado en Sotobosque</p>
+              </button>
+            </div>
+          </article>
+
+          <!-- Right: Technical Formula Memory Inspector -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="xl:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h2 id="formula-title" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Lote MM-2026-041</h2>
+                  <p id="formula-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Receta MM-Líq v2.4 · Origen: Bosque SK-03</p>
+                </div>
+                <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+                  <span id="formula-status" data-design-text-token="label-md" class="font-label text-label-md">Día 18 / 21</span>
+                </span>
+              </header>
+
+              <div class="grid grid-cols-3 gap-gutter-sm">
+                <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">pH actual</p>
+                  <p id="formula-ph" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">3.8</p>
+                </div>
+                <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Temp.</p>
+                  <p id="formula-temp" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">24.5 °C</p>
+                </div>
+                <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Costo / L</p>
+                  <p id="formula-cost" data-design-text-token="title-md" class="font-title text-title-md text-light-primary tabular-nums">₡340,00</p>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Materias primas y mano de obra (200 L)</p>
+                <ul id="formula-ingredients" class="flex flex-col gap-gutter-xs text-body-md font-body text-light-on-surface-variant">
+                  <li class="flex items-center justify-between py-gutter-xs border-b border-light-outline-variant">
+                    <span>Inóculo MM sólido (Bosque SK-03)</span>
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums">12 kg · ₡9 000,00</span>
+                  </li>
+                  <li class="flex items-center justify-between py-gutter-xs border-b border-light-outline-variant">
+                    <span>Melaza de caña orgánica</span>
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums">10 L · ₡12 250,00</span>
+                  </li>
+                  <li class="flex items-center justify-between py-gutter-xs border-b border-light-outline-variant">
+                    <span>Agua de naciente sin cloro</span>
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums">180 L · ₡0,00</span>
+                  </li>
+                  <li class="flex items-center justify-between py-gutter-xs">
+                    <span>Mano de obra biofábrica (3.5 h)</span>
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums">₡46 750,00</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+              <span id="formula-total" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">Costo total lote: ₡68 000,00</span>
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low px-gutter-md py-gutter-sm rounded transition-colors duration-state-change">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Validar fermentación</span>
+              </button>
+            </footer>
+          </article>
+
+        </section>
+
+        <!-- Bottom Table: Inventory Depletion & Raw Material Audit -->
+        <section aria-label="Trazabilidad de lotes e inventario descontable" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Balance de lotes e historial de descuento</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Conciliación entre producción en biofábrica y bitácoras de aplicación para inspección orgánica</p>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant tabular-nums">4 lotes registrados</span>
+          </div>
+
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Lote (Batch)</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Formulación / Origen</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant text-right">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Producido</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant text-right">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Disponible</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Última aplicación</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Estado</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">MM-2026-041</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">MM Líquido · Captura SK-03</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">200 L</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">200 L</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">En maduración (Día 18)</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container">
+                        <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Fermentando</span>
+                      </span>
+                    </td>
+                  </tr>
+
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary">BL-2026-019</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Biol Enriquecido · Fórmula BL-v3.1</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">275 L</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">185 L</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">12 Dic · SK-01 Medio (-90 L)</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant">
+                        <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Disponible</span>
+                      </span>
+                    </td>
+                  </tr>
+
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary">CM-2026-008</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Caldo Sulfocálcico · Fórmula CS-v1.4</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">100 L</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">55 L</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">14 Dic · SK-02 Sotobosque (-45 L)</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant">
+                        <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Disponible</span>
+                      </span>
+                    </td>
+                  </tr>
+
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary">MM-2026-039</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">MM Sólido → Líquido · Captura SK-03</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">200 L</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">80 L</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">15 Dic · SK-01 Sotobosque (-120 L)</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant">
+                        <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Disponible</span>
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const batchDetails = {
+        'MM-2026-041': {
+          title: 'Memoria técnica: MM-2026-041',
+          subtitle: 'Receta MM-Líq v2.4 · Origen: Bosque primario SK-03',
+          status: 'Día 18 / 21',
+          ph: '3.8',
+          temp: '24.5 °C',
+          cost: '₡340,00',
+          total: 'Costo total lote: ₡68 000,00',
+          ingredients: [
+            ['Inóculo MM sólido (Bosque SK-03)', '12 kg · ₡9 000,00'],
+            ['Melaza de caña orgánica', '10 L · ₡12 250,00'],
+            ['Agua de naciente sin cloro', '180 L · ₡0,00'],
+            ['Mano de obra biofábrica (3.5 h)', '₡46 750,00']
+          ]
+        },
+        'BL-2026-019': {
+          title: 'Memoria técnica: BL-2026-019',
+          subtitle: 'Fórmula BL-v3.1 · Biol enriquecido mineral',
+          status: 'Listo para uso',
+          ph: '4.2',
+          temp: '23.1 °C',
+          cost: '₡270,00',
+          total: 'Costo total lote: ₡74 250,00',
+          ingredients: [
+            ['Boñiga fresca de pastoreo orgánico', '45 kg · ₡7 500,00'],
+            ['Ceniza de leña + roca fosfórica', '8 kg · ₡10 500,00'],
+            ['Melaza + suero lácteo', '14 L · ₡16 250,00'],
+            ['Mano de obra biofábrica (3.0 h)', '₡40 000,00']
+          ]
+        },
+        'CM-2026-008': {
+          title: 'Memoria técnica: CM-2026-008',
+          subtitle: 'Fórmula CS-v1.4 · Caldo sulfocálcico',
+          status: 'Listo para uso',
+          ph: '30 °Bé',
+          temp: '22.0 °C',
+          cost: '₡425,00',
+          total: 'Costo total lote: ₡42 500,00',
+          ingredients: [
+            ['Azufre elemental certificado', '20 kg · ₡19 000,00'],
+            ['Cal viva agrícola', '10 kg · ₡7 000,00'],
+            ['Agua de naciente + cocción leña', '100 L · ₡3 000,00'],
+            ['Mano de obra biofábrica (1.0 h)', '₡13 500,00']
+          ]
+        },
+        'MM-2026-039': {
+          title: 'Memoria técnica: MM-2026-039',
+          subtitle: 'Receta MM-Líq v2.4 · Origen: Bosque primario SK-03',
+          status: 'Listo para uso',
+          ph: '3.6',
+          temp: '23.8 °C',
+          cost: '₡330,00',
+          total: 'Costo total lote: ₡66 000,00',
+          ingredients: [
+            ['Inóculo MM sólido (Bosque SK-03)', '12 kg · ₡9 000,00'],
+            ['Melaza de caña orgánica', '10 L · ₡12 000,00'],
+            ['Agua de naciente sin cloro', '180 L · ₡0,00'],
+            ['Mano de obra biofábrica (3.4 h)', '₡45 000,00']
+          ]
+        }
+      };
+
+      const filterBtns = document.querySelectorAll('.batch-filter');
+      const batchBtns = document.querySelectorAll('.batch-btn');
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+          filterBtns.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+            b.setAttribute('tabindex', active ? '0' : '-1');
+            if (active) {
+              b.classList.add('border-light-primary', 'text-light-primary');
+              b.classList.remove('border-transparent', 'text-light-on-surface-variant');
+            } else {
+              b.classList.remove('border-light-primary', 'text-light-primary');
+              b.classList.add('border-transparent', 'text-light-on-surface-variant');
+            }
+          });
+
+          batchBtns.forEach((card) => {
+            const cat = card.getAttribute('data-category');
+            if (filter === 'all' || cat === filter) {
+              card.removeAttribute('hidden');
+            } else {
+              card.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+
+      batchBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-batch');
+          const data = batchDetails[id];
+          if (!data) return;
+
+          batchBtns.forEach((b) => {
+            if (b === btn) {
+              b.classList.add('border-2', 'border-light-primary', 'bg-light-surface-variant');
+              b.classList.remove('border', 'border-light-outline-variant', 'bg-light-surface-container-low');
+            } else {
+              b.classList.remove('border-2', 'border-light-primary', 'bg-light-surface-variant');
+              b.classList.add('border', 'border-light-outline-variant', 'bg-light-surface-container-low');
+            }
+          });
+
+          document.getElementById('formula-title').textContent = data.title;
+          document.getElementById('formula-subtitle').textContent = data.subtitle;
+          document.getElementById('formula-status').textContent = data.status;
+          document.getElementById('formula-ph').textContent = data.ph;
+          document.getElementById('formula-temp').textContent = data.temp;
+          document.getElementById('formula-cost').textContent = data.cost;
+          document.getElementById('formula-total').textContent = data.total;
+          document.getElementById('formula-ingredients').innerHTML = data.ingredients
+            .map(([name, val], i) => {
+              const borderClass = i < data.ingredients.length - 1 ? 'border-b border-light-outline-variant' : '';
+              return `<li class="flex items-center justify-between py-gutter-xs ${borderClass}"><span>${name}</span><span class="font-mono text-mono-md text-light-on-surface tabular-nums">${val}</span></li>`;
+            })
+            .join('');
+        });
+      });
+    })();
+  </script>
+
+
+<script src="../campo.js"></script></body></html>
