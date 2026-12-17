@@ -181,6 +181,94 @@ test("Reserva verificada y consulta limitada a dos fincas", async () => {
     await switchTo(1);
     await grant(emails[1], 1, "administrador_finca", "reactivar");
     assert.equal((await query("select * from aplicaciones")).length, 1);
+    await db.exec("reset role");
+    await run("supabase/seguridad_v2.sql");
+    await db.exec("set role authenticated");
+    const rpc = async (name) =>
+      (await query("select public." + name + "() as rol"))[0].rol;
+    assert.equal(await rpc("validar_ingreso"), "admin");
+    await grant("e@example.org", 1, "consulta");
+    await grant("e@example.org", 1, "administrador_finca", "cambiar");
+    await grant("e@example.org", 1, "administrador_finca", "suspender");
+    await grant("e@example.org", 1, "administrador_finca", "reactivar");
+    const audit = () => query("select * from historial_seguridad()");
+    assert.deepEqual(
+      (await audit()).map((x) => x.evento),
+      ["reactivar", "suspender", "cambiar", "autorizar"],
+    );
+    await assert.rejects(grant(emails[0], 1, "consulta"), /BF-002/);
+    await assert.rejects(
+      db.exec("delete from skonwak_privado.auditoria_seguridad"),
+      /permission/,
+    );
+    await switchTo(2);
+    assert.equal(await rpc("validar_ingreso"), "administrador_finca");
+    await assert.rejects(audit(), /BF-002/);
+    await assert.rejects(grant("e@example.org", 2, "consulta"), /BF-002/);
+    assert.equal(
+      (await query("select registrar_salida('suelos',1) as ok"))[0].ok,
+      true,
+    );
+    assert.equal(
+      (await query("select registrar_salida('suelos',3) as ok"))[0].ok,
+      false,
+    );
+    await db.exec(
+      "reset role;update auth.users set email='nuevo@example.org' where id=auth.uid();insert into auth.users(id,email,email_confirmed_at) values('00000000-0000-0000-0000-000000000003','b@example.org',now()),('00000000-0000-0000-0000-000000000004','e@example.org',null);set role authenticated",
+    );
+    assert.equal(await rpc("acceso_skonwak"), "administrador_finca");
+    await switchTo(3);
+    assert.equal(await rpc("validar_ingreso"), null);
+    assert.equal((await query("select * from fincas")).length, 0);
+    await switchTo(4);
+    assert.equal(await rpc("validar_ingreso"), null);
+    await db.exec(
+      "reset role;update auth.users set email_confirmed_at=now() where id=auth.uid(); set role authenticated",
+    );
+    assert.equal(await rpc("validar_ingreso"), "administrador_finca");
+    await switchTo(1);
+    await grant("e@example.org", 1, "administrador_finca", "revocar");
+    await switchTo(4);
+    assert.equal(await rpc("validar_ingreso"), null);
+    await switchTo(1);
+    await db.exec(
+      "reset role;update skonwak_privado.permisos set vence=now()-interval '1 day' where correo='b@example.org';set role authenticated",
+    );
+    await switchTo(2);
+    assert.equal(await rpc("acceso_skonwak"), null);
+    await switchTo(1);
+    await grant("f@example.org", 2, "consulta");
+    await db.exec(
+      "reset role; update skonwak_privado.permisos set invitacion_hasta=now()-interval '1 hour' where correo='f@example.org'; insert into auth.users(id,email,email_confirmed_at) values('00000000-0000-0000-0000-000000000005','f@example.org',now()); set role authenticated",
+    );
+    await switchTo(5);
+    assert.equal(await rpc("validar_ingreso"), null);
+    await switchTo(1);
+    assert.equal(
+      (
+        await query(
+          "select estado from usuarios_skonwak() where correo='f@example.org'",
+        )
+      )[0].estado,
+      "Vencido",
+    );
+    await db.exec("reset role");
+    await run("supabase/columnas_publicas.sql");
+    await db.exec("set role authenticated");
+    await switchTo(1);
+    await assert.rejects(query("select propietario from fincas"), /permission/);
+    assert.equal((await query("select nombre from fincas")).length, 3);
+    assert.equal(
+      (
+        await query(
+          "select count(*)::int as n from information_schema.columns where table_schema='public' and column_name='propietario' and has_column_privilege('authenticated','public.'||table_name,column_name,'SELECT')",
+        )
+      )[0].n,
+      0,
+    );
+    await db.exec("update fincas set nombre='Actualizada' where id_finca=1");
+    await db.exec("set role anon");
+    await assert.rejects(query("select validar_ingreso()"), /permission/);
   } finally {
     await db.close();
   }

@@ -20,7 +20,10 @@ import { cycle, unit, names, label } from "../composables/fields";
 import Ficha from "../components/Ficha.vue";
 import Editor from "../components/Editor.vue";
 import { Plus, ArrowUpRight, MapPin } from "lucide-vue-next";
-function report() {
+import { reportRow } from "../lib/columns";
+import { authorizeExport, partial } from "../composables/store";
+async function report() {
+  await authorizeExport(page, fincaActual.value || Number(farm.value) || 0);
   const rows =
     page === "suelos"
       ? samples.value.map((s) => ({ ...s, resultados: results(s) }))
@@ -33,9 +36,10 @@ function report() {
       finca: fincaActual.value || farm.value || null,
       parcela: lot.value || null,
       moneda: "CRC",
-      registros: rows,
+      parcial: partial.value,
+      registros: rows.map(reportRow),
     },
-    (k, v) => (k === "propietario" ? undefined : v),
+    null,
     2,
   );
   const a = document.createElement("a");
@@ -241,7 +245,7 @@ function transition(b: Row, state: string) {
   <button
     class="soft self-start"
     v-if="['bitacora', 'suelos', 'aplicaciones'].includes(page)"
-    @click="report"
+    @click="run(report)"
   >
     Descargar informe JSON
   </button>

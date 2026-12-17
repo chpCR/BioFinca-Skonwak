@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Aviso } from "../lib/errors";
 import { ref, computed, onMounted, reactive } from "vue";
 import {
   pk,
@@ -70,7 +71,7 @@ function submit() {
     for (const { k, required } of defs.value) {
       const v = typeof r[k] === "string" ? r[k].trim() : r[k];
       if (required && (v == null || v === ""))
-        throw Error("Completá " + label(k));
+        throw new Aviso("Completá " + label(k));
       row[k] = v === "" || v == null ? null : v;
     }
     if (
@@ -80,23 +81,23 @@ function submit() {
         row.valor_numerico < 0 ||
         row.valor_numerico > 14)
     )
-      throw Error("El pH debe estar entre 0 y 14.");
+      throw new Aviso("El pH debe estar entre 0 y 14.");
     if (t === "bioinsumos") row.es_preparado_propio = false;
     if (
       t === "detalle_parametros_suelo" &&
       row.valor_numerico == null &&
       !row.valor_cualitativo
     )
-      throw Error("Ingresá al menos un valor.");
+      throw new Aviso("Ingresá al menos un valor.");
     if (
       t === "aplicaciones" &&
       (!batch.value ||
         row.dosis_aplicada > Number(batch.value.cantidad_disponible))
     )
-      throw Error("Saldo insuficiente.");
+      throw new Aviso("Saldo insuficiente.");
     if (t === "recetas_bioinsumo" && !id) {
       if (row.rendimiento_base <= 0)
-        throw Error("El contenido debe ser positivo.");
+        throw new Aviso("El contenido debe ser positivo.");
       Object.assign(row, {
         dosis_recomendada: "Consultar etiqueta del proveedor",
         protocolo_pasos: "Ficha comercial",

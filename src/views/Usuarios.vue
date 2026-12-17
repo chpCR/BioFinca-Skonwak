@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { UserPlus, ShieldCheck } from "lucide-vue-next";
 import { cloud } from "../lib/supabase";
@@ -17,12 +17,18 @@ const names = {
 type Role = keyof typeof names;
 type Account = {
   correo: string;
+  cuenta_actual?: string;
+  estado?: string;
+  vence?: string;
+  invitacion_hasta?: string;
   rol: Role;
   activo: boolean;
   verificado: boolean;
   id_finca: number | null;
 };
-type Action = "autorizar" | "suspender" | "reactivar" | "cambiar";
+const expiry = ref(""),
+  reason = ref("Revisión de permisos");
+type Action = "revocar" | "autorizar" | "suspender" | "reactivar" | "cambiar";
 const rows = ref<Account[]>([]),
   email = ref(""),
   farm = ref(0),
@@ -40,11 +46,14 @@ const title = (id: number | null) =>
       id
     : "Todas las fincas";
 const state = (a: Account) =>
-  !a.activo ? "Suspendido" : a.verificado ? "Activo" : "Pendiente";
+  a.estado ||
+  (!a.activo ? "Suspendido" : a.verificado ? "Activo" : "Pendiente");
 const visible = computed(() =>
   rows.value.filter(
     (a) =>
-      a.correo.includes(search.value.toLowerCase().trim()) &&
+      [a.correo, a.cuenta_actual].some((c) =>
+        c?.toLowerCase().includes(search.value.toLowerCase().trim()),
+      ) &&
       (!filter.value || state(a) === filter.value) &&
       (!byFarm.value || a.rol === "admin" || a.id_finca === byFarm.value) &&
       (!byRole.value || a.rol === byRole.value),
@@ -54,6 +63,8 @@ const otherRole = (a: Account) =>
   a.rol === "consulta" ? "administrador_finca" : "consulta";
 async function load() {
   if (!admin.value || !cloud) return;
+  ready.value = false;
+  rows.value = [];
   const result = await cloud.rpc("usuarios_skonwak");
   if (result.error) throw result.error;
   rows.value = result.data;
@@ -70,6 +81,7 @@ function change(action: Action, a?: Account) {
   const next = a ? (action === "cambiar" ? otherRole(a) : a.rol) : role.value;
   if (!admin.value || !ready.value || !id || next === "admin") return;
   const verb = {
+    revocar: "Revocar",
     autorizar: "Asignar",
     cambiar: "Cambiar a",
     suspender: "Suspender",
@@ -88,6 +100,11 @@ function change(action: Action, a?: Account) {
       p_accion: action,
       p_finca: id,
       p_rol: next,
+      p_motivo: reason.value,
+      p_vence:
+        action === "autorizar" && expiry.value
+          ? expiry.value + "T23:59:59-06:00"
+          : null,
     });
     if (result.error) throw result.error;
     notice.value =
@@ -95,9 +112,14 @@ function change(action: Action, a?: Account) {
       " · " +
       title(id) +
       " · " +
-      (action === "suspender" ? "Acceso suspendido" : names[next]);
+      (action === "revocar"
+        ? "Acceso revocado"
+        : action === "suspender"
+          ? "Acceso suspendido"
+          : names[next]);
     if (action === "autorizar") {
       email.value = "";
+      expiry.value = "";
       search.value = "";
       role.value = "consulta";
       byFarm.value = 0;
@@ -117,8 +139,25 @@ function change(action: Action, a?: Account) {
       <p>
         Podés asignar varias cuentas a una finca y un rol diferente a la misma
         cuenta en cada finca. La persona debe iniciar sesión con su correo
-        verificado. No se envía una invitación.
+        verificado. La asignación pendiente vence en siete días. No se envían
+        correos.
       </p>
+      <label
+        >Motivo para la próxima acción<select v-model="reason">
+          <option
+            v-for="m in [
+              'Alta',
+              'Rotación',
+              'Fin de contrato',
+              'Revisión de permisos',
+              'Seguridad',
+            ]"
+            :key="m"
+          >
+            {{ m }}
+          </option>
+        </select></label
+      >
       <form
         class="grid gap-4 mt-4 md:grid-cols-2"
         @submit.prevent="change('autorizar')"
@@ -152,7 +191,11 @@ function change(action: Action, a?: Account) {
               : "Puede registrar y editar datos de esta finca y sus lotes. Solo la administración general gestiona usuarios y crea fincas."
           }}
         </p>
-        <button class="self-end" :disabled="busy || !ready || !farm">
+        <label
+          >Último día de acceso (opcional, Costa Rica)<input
+            type="date"
+            v-model="expiry" /></label
+        ><button class="self-end" :disabled="busy || !ready || !farm">
           Asignar acceso
         </button>
       </form>
@@ -189,6 +232,9 @@ function change(action: Action, a?: Account) {
             <option>Activo</option>
             <option>Pendiente</option>
             <option>Suspendido</option>
+            <option>Revocado</option>
+            <option>Vencido</option>
+            <option>Sin identidad</option>
           </select></label
         >
       </div>
@@ -202,7 +248,22 @@ function change(action: Action, a?: Account) {
         class="line flex flex-wrap items-center gap-3"
       >
         <div class="grow min-w-0">
-          <b>{{ a.correo }}</b>
+          <b>{{ a.cuenta_actual || a.correo }}</b>
+          <p v-if="a.cuenta_actual && a.cuenta_actual !== a.correo">
+            Asignación original · {{ a.correo }}
+          </p>
+          <p v-if="a.vence">
+            Vence el
+            {{
+              new Date(a.vence).toLocaleDateString("es-CR", {
+                timeZone: "America/Costa_Rica",
+              })
+            }}
+          </p>
+          <p v-if="a.invitacion_hasta && state(a) === 'Pendiente'">
+            Activar antes del
+            {{ new Date(a.invitacion_hasta).toLocaleString("es-CR") }}
+          </p>
           <p>{{ title(a.id_finca) }} · {{ names[a.rol] }}</p>
           <small>{{
             a.verificado ? "Correo verificado" : "Sin verificar"
@@ -222,21 +283,25 @@ function change(action: Action, a?: Account) {
         <p v-if="a.rol === 'admin'" class="flex items-center gap-1">
           <ShieldCheck :size="17" /> Protegida
         </p>
-        <div v-else class="flex gap-2 flex-wrap">
-          <button class="soft" :disabled="busy" @click="change('cambiar', a)">
-            {{
-              a.rol === "consulta"
-                ? "Hacer administrador de finca"
-                : "Pasar a consulta"
-            }}
-          </button>
-          <button
-            class="soft"
-            :disabled="busy"
-            @click="change(a.activo ? 'suspender' : 'reactivar', a)"
+        <div v-else-if="state(a) !== 'Revocado'" class="flex gap-2 flex-wrap">
+          <button class="soft" :disabled="busy" @click="change('revocar', a)">
+            Revocar</button
+          ><template v-if="!['Vencido', 'Sin identidad'].includes(state(a))">
+            <button class="soft" :disabled="busy" @click="change('cambiar', a)">
+              {{
+                a.rol === "consulta"
+                  ? "Hacer administrador de finca"
+                  : "Pasar a consulta"
+              }}
+            </button>
+            <button
+              class="soft"
+              :disabled="busy"
+              @click="change(a.activo ? 'suspender' : 'reactivar', a)"
+            >
+              {{ a.activo ? "Suspender" : "Reactivar" }}
+            </button></template
           >
-            {{ a.activo ? "Suspender" : "Reactivar" }}
-          </button>
         </div>
       </article>
     </section></template

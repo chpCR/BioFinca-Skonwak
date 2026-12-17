@@ -1,5 +1,7 @@
+import { safeError } from "../lib/errors";
+import { columns } from "../lib/columns";
 import { ref, reactive } from "vue";
-import { cloud } from "../lib/supabase";
+import { cloud, closeSession } from "../lib/supabase";
 import type { PGlite } from "@electric-sql/pglite";
 export const pk: Record<string, string> = {
   analisis_suelo: "id_analisis",
@@ -32,7 +34,7 @@ export const fincasDisponibles = ref<Row[]>([]);
 export const fincaActual = ref(0);
 export const permisos = ref<Permiso[]>([]);
 let records: Record<string, Row[]> = {};
-export function seleccionarFinca(id: number) {
+function applyFarm(id: number) {
   if (
     !admin.value &&
     !demo.value &&
@@ -69,7 +71,7 @@ export async function run(fn: () => Promise<void>) {
   try {
     await fn();
   } catch (e: any) {
-    error.value = e.message || String(e);
+    error.value = safeError(e);
   } finally {
     busy.value = false;
   }
@@ -85,45 +87,139 @@ export async function init() {
   cloud.auth.onAuthStateChange((event, session) => {
     if (
       user.value &&
+      !leaving &&
       !demo.value &&
       (event === "SIGNED_OUT" ||
+        (session && session.user.id !== identity) ||
         (session?.user.email && session.user.email !== user.value))
-    )
+    ) {
+      lock();
       location.replace("/login");
+    }
   });
   const {
     data: { session },
   } = await cloud.auth.getSession();
   if (session) {
-    const result = await cloud.rpc("acceso_skonwak");
+    identity = session.user.id;
+    const result = await cloud.rpc("validar_ingreso");
     if (
       result.error ||
       !["admin", "administrador_finca", "consulta"].includes(result.data)
     ) {
-      await cloud.auth.signOut({ scope: "local" });
-      throw Error(
-        result.error
-          ? "Acceso pendiente de activar en Supabase. Podés usar la demo."
-          : "Cuenta sin acceso a las fincas.",
-      );
+      await closeSession();
+      throw result.error || Error("BF-002");
     }
     viewer.value = result.data === "consulta";
     admin.value = result.data === "admin";
     user.value = session.user.email || "Cuenta";
+    activity();
     await refresh();
   }
 }
+let identity = "";
+export const warning = ref(0),
+  partial = ref(false);
+let limit = 100;
+export function lock() {
+  if (local) return;
+  revision++;
+  loaded.value = false;
+  records = {};
+  for (const t in pk) data[t] = [];
+  permisos.value = [];
+  fincasDisponibles.value = [];
+}
+const key = () => "bf:last:" + identity;
+export function activity(force = false) {
+  if (!identity || demo.value) return;
+  if (sessionStorage.getItem(key()) && expired()) return;
+  if (force || !warning.value) {
+    sessionStorage.setItem(key(), String(Date.now()));
+    warning.value = 0;
+  }
+}
+let leaving = false;
+export function expired() {
+  if (!identity || demo.value) return false;
+  const minutes = Number(
+    admin.value
+      ? import.meta.env.VITE_IDLE_ADMIN
+      : import.meta.env.VITE_IDLE_USER,
+  );
+  const remaining = Math.ceil(
+    ((minutes >= 3 ? minutes : admin.value ? 15 : 30) * 60000 -
+      Date.now() +
+      Number(sessionStorage.getItem(key()) || Date.now())) /
+      1000,
+  );
+  warning.value = remaining <= 120 ? remaining : 0;
+  if (remaining > 0) return false;
+  void logout();
+  return true;
+}
 export async function logout() {
-  if (!demo.value) await cloud?.auth.signOut({ scope: "local" });
-  location.replace("/login");
+  if (leaving) return;
+  leaving = true;
+  lock();
+  sessionStorage.removeItem(key());
+  try {
+    if (!demo.value) await closeSession();
+  } finally {
+    location.replace("/login");
+  }
 }
 let revision = 0;
-export async function refresh() {
+export function seleccionarFinca(id: number) {
+  if (busy.value) return;
+  limit = 100;
+  lock();
+  fincaActual.value = id;
+  void run(refresh);
+}
+export function more() {
+  limit += 100;
+  void run(refresh);
+}
+export async function authorizeExport(type: string, farm = fincaActual.value) {
+  if (local) return;
+  const token = revision;
+  if (!loaded.value || expired()) throw Error("BF-001");
+  const res = await cloud!.rpc("registrar_salida", {
+    p_tipo: type,
+    p_finca: farm || null,
+  });
+  if (res.error || res.data !== true || revision !== token || expired()) {
+    lock();
+    throw Error("BF-002");
+  }
+}
+export async function refresh(): Promise<void> {
+  if (leaving || (!local && (!user.value || document.hidden || expired())))
+    return;
+  const token = revision + 1;
+  const timer = window.setTimeout(() => {
+    if (token === revision) {
+      lock();
+      error.value = safeError(Error("BF-005"));
+    }
+  }, 20000);
+  try {
+    await fetchData();
+  } catch (e) {
+    if (token === revision) lock();
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function fetchData(): Promise<void> {
   const current = ++revision;
   let grants: Permiso[] = [];
   if (!local && user.value) {
     const result = await cloud!.rpc("acceso_skonwak");
     if (result.error) throw result.error;
+    if (current !== revision) return;
     if (!result.data || admin.value !== (result.data === "admin")) {
       admin.value = false;
       loaded.value = false;
@@ -136,33 +232,97 @@ export async function refresh() {
       grants = response.data;
     }
   }
+  if (current !== revision) return;
+  const requested = fincaActual.value;
+  const scope = admin.value
+    ? requested
+    : grants.find((g) => g.id_finca === requested)?.id_finca ||
+      grants[0]?.id_finca;
+  if (!local && !admin.value && !scope) return logout();
+  if (
+    !local &&
+    loaded.value &&
+    (scope !== requested ||
+      (!admin.value &&
+        viewer.value !==
+          (grants.find((g) => g.id_finca === scope)?.rol === "consulta")))
+  ) {
+    lock();
+    return refresh();
+  }
+  let truncated = false;
   const pairs = await Promise.all(
-    Object.entries(pk).map(async ([t, id]) => {
-      if (local) {
-        const { rows } = await local.query<Row>(
-          "select to_jsonb(t) as value from " +
-            t +
-            " t order by " +
-            id +
-            " desc",
-        );
-        return [t, rows.map((r) => r.value)];
-      }
-      const all: Row[] = [];
-      for (let offset = 0; ; offset += 500) {
+    Object.entries(pk)
+      .filter(([t]) => local || t !== "detalle_parametros_suelo")
+      .map(async ([t, id]) => {
+        if (local) {
+          const { rows } = await local.query<Row>(
+            "select to_jsonb(t) as value from " +
+              t +
+              " t order by " +
+              id +
+              " desc",
+          );
+          return [t, rows.map((r) => r.value)];
+        }
+        const all: Row[] = [];
+        for (let offset = 0; ; offset += 500) {
+          const history = [
+            "aplicaciones",
+            "cosechas_eventos",
+            "analisis_suelo",
+          ].includes(t);
+          const size = history ? Math.min(500, limit + 1 - offset) : 500;
+          let q = cloud!.from(t).select(columns[t]);
+          if (scope && t !== "fincas")
+            q = [
+              "cultivos",
+              "bioinsumos",
+              "recetas_bioinsumo",
+              "receta_ingredientes",
+              "receta_plagas_objetivo",
+            ].includes(t)
+              ? q.or("id_finca.is.null,id_finca.eq." + scope)
+              : q.eq("id_finca", scope);
+          const { data: rows, error } = await q
+            .order(id, { ascending: false })
+            .range(offset, offset + size - 1);
+          if (error) throw error;
+          if (current !== revision) return [t, []];
+          all.push(...rows);
+          if (history && all.length > limit) {
+            all.pop();
+            truncated = true;
+            break;
+          }
+          if (rows.length < size) break;
+        }
+        return [t, all];
+      }),
+  );
+  if (!local && current === revision) {
+    const ids = Object.fromEntries(pairs).analisis_suelo.map(
+      (r: Row) => r.id_analisis,
+    );
+    const t = "detalle_parametros_suelo",
+      details: Row[] = [];
+    for (let i = 0; i < ids.length; i += 50) {
+      for (let start = 0; current === revision; start += 500) {
         const { data: rows, error } = await cloud!
           .from(t)
-          .select("*")
-          .order(id, { ascending: false })
-          .range(offset, offset + 499);
+          .select(columns[t])
+          .in("id_analisis", ids.slice(i, i + 50))
+          .order(pk[t])
+          .range(start, start + 499);
         if (error) throw error;
-        all.push(...rows);
+        details.push(...rows);
         if (rows.length < 500) break;
       }
-      return [t, all];
-    }),
-  );
-  if (current === revision) {
+    }
+    pairs.push([t, details]);
+  }
+  if (current === revision && !expired()) {
+    partial.value = truncated;
     records = Object.fromEntries(pairs);
     permisos.value = grants;
     fincasDisponibles.value = records.fincas;
@@ -180,12 +340,17 @@ export async function refresh() {
       await logout();
       return;
     }
-    seleccionarFinca(id);
+    if (scope && !id) {
+      fincaActual.value = 0;
+      lock();
+      throw Error("BF-003");
+    }
+    applyFarm(id);
     loaded.value = true;
   }
 }
 export async function save(t: string, row: Row, id?: number) {
-  if (viewer.value) throw Error("Cuenta de consulta");
+  if (!loaded.value || expired() || viewer.value) throw Error("BF-002");
   if (!Object.hasOwn(pk, t)) throw Error("Tabla inválida");
   if (!local && !id && fincaActual.value && t !== "fincas")
     row = { ...row, id_finca: fincaActual.value };
@@ -217,6 +382,6 @@ export async function save(t: string, row: Row, id?: number) {
     const { error } = await (id ? q.update(row).eq(pk[t], id) : q.insert(row))
       .select(pk[t])
       .single();
-    if (error) throw error;
+    if (error) throw error.code ? error : Error("BF-008");
   }
 }

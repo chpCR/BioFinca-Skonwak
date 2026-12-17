@@ -20,6 +20,11 @@ export const router = createRouter({
       name: "usuarios",
       component: () => import("../views/Usuarios.vue"),
     },
+    {
+      path: "/administracion/seguridad",
+      name: "seguridad",
+      component: () => import("../views/Auditoria.vue"),
+    },
     ...Object.keys(pages).map((name) => ({
       name,
       path: "/" + name,
@@ -31,7 +36,7 @@ export const router = createRouter({
 router.beforeEach((to) =>
   !user.value && to.path != "/login"
     ? "/login"
-    : (to.name === "usuarios" && !admin.value) ||
+    : (to.path.startsWith("/administracion/") && !admin.value) ||
         (user.value && to.path === "/login")
       ? "/dashboard"
       : true,

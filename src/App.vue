@@ -17,6 +17,13 @@ import {
 } from "lucide-vue-next";
 import { pages } from "./router";
 import {
+  lock,
+  activity,
+  expired,
+  warning,
+  partial,
+  more,
+  authorizeExport,
   demo,
   admin,
   user,
@@ -42,27 +49,92 @@ const open = ref(false),
     NotebookText,
     Layers,
   ];
-const print = () => window.print();
+const print = () =>
+  run(async () => {
+    await authorizeExport(
+      "impresion",
+      location.pathname.startsWith("/administracion/") ? 0 : fincaActual.value,
+    );
+    window.print();
+  });
 const view = ref<{ reload?: () => void }>();
 function updateView() {
   if (view.value?.reload) view.value.reload();
   else run(refresh);
 }
-let timer: number;
-onMounted(
-  () =>
-    (timer = window.setInterval(() => {
-      if (user.value && !demo.value && !document.hidden && !busy.value)
-        refresh().catch((e) => (error.value = e.message));
-    }, 30000)),
-);
-onUnmounted(() => clearInterval(timer));
+let timer: number,
+  ticks = 0;
+function resume(event?: Event) {
+  if (!user.value || demo.value) return;
+  lock();
+  if (
+    event?.type !== "pagehide" &&
+    event?.type !== "offline" &&
+    !document.hidden &&
+    navigator.onLine &&
+    !expired()
+  )
+    refresh().catch(
+      () => (error.value = "BF-005 · No se pudo validar la sesión."),
+    );
+}
+function touch() {
+  activity();
+}
+onMounted(() => {
+  document.addEventListener("visibilitychange", resume);
+  for (const e of ["online", "offline", "pagehide", "pageshow"])
+    window.addEventListener(e, resume);
+  for (const e of ["pointerdown", "keydown", "wheel"])
+    window.addEventListener(e, touch);
+  timer = window.setInterval(() => {
+    if (
+      !user.value ||
+      demo.value ||
+      expired() ||
+      document.hidden ||
+      !navigator.onLine
+    )
+      return;
+    if (++ticks >= 30) {
+      ticks = 0;
+      void refresh().catch(
+        () => (error.value = "BF-005 · No se pudo validar la sesión."),
+      );
+    }
+  }, 1000);
+});
+onUnmounted(() => {
+  clearInterval(timer);
+  document.removeEventListener("visibilitychange", resume);
+  for (const e of ["online", "offline", "pagehide", "pageshow"])
+    window.removeEventListener(e, resume);
+  for (const e of ["pointerdown", "keydown", "wheel"])
+    window.removeEventListener(e, touch);
+});
 </script>
 <template>
   <div v-if="error" role="alert" class="alert" @click="error = ''">
     {{ error }} ×
   </div>
-  <div v-if="user" class="layout">
+  <section v-if="user && !loaded" class="card">
+    <h2>Sesión bloqueada</h2>
+    <p>
+      Validando conexión y permisos. Los cambios sin guardar se descartan al
+      ocultar la pestaña.
+    </p>
+    <button @click="resume">Reintentar</button>
+    <button @click="logout">Salir</button>
+  </section>
+  <div v-else-if="user" class="layout">
+    <section
+      v-if="warning > 0"
+      role="alertdialog"
+      class="fixed inset-0 z-50 bg-white p-8"
+    >
+      La sesión vence en {{ warning }} segundos.
+      <button @click="activity(true)">Continuar</button>
+    </section>
     <aside :class="{ open }">
       <div class="brand"><Sprout /> BioFinca <strong>Skönwak</strong></div>
       <small>GESTIÓN AGROFORESTAL</small>
@@ -78,6 +150,9 @@ onUnmounted(() => clearInterval(timer));
           <small>ADMINISTRACIÓN</small>
           <RouterLink to="/administracion/usuarios" @click="open = false"
             ><Users :size="19" />Usuarios</RouterLink
+          >
+          <RouterLink to="/administracion/seguridad" @click="open = false"
+            ><NotebookText :size="19" />Bitácora de seguridad</RouterLink
           >
         </div>
       </nav>
@@ -115,7 +190,9 @@ onUnmounted(() => clearInterval(timer));
             {{
               $route.name === "usuarios"
                 ? "Administración de usuarios"
-                : pages[String($route.name)]
+                : $route.name === "seguridad"
+                  ? "Bitácora de seguridad"
+                  : pages[String($route.name)]
             }}
           </h1>
         </div>
@@ -135,11 +212,12 @@ onUnmounted(() => clearInterval(timer));
         Datos de ejemplo · Los cambios se descartan al recargar o salir.
       </p>
       <div
-        v-if="loaded && !demo && $route.name !== 'usuarios'"
+        v-if="loaded && !demo && !$route.path.startsWith('/administracion/')"
         class="flex items-end flex-wrap gap-3"
       >
         <label class="grow"
           >Finca de trabajo<select
+            :disabled="busy"
             :value="fincaActual"
             @change="
               seleccionarFinca(
@@ -168,6 +246,13 @@ onUnmounted(() => clearInterval(timer));
           }}
         </p>
       </div>
+      <p
+        class="notice"
+        v-if="partial && !$route.path.startsWith('/administracion/')"
+      >
+        Historial parcial. Los totales e informes solo incluyen los registros
+        cargados. <button :disabled="busy" @click="more">Cargar 100 más</button>
+      </p>
       <RouterView
         v-if="loaded"
         :key="$route.fullPath + ':' + fincaActual + ':' + viewer"

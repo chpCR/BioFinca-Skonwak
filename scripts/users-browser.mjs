@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { preview, loadEnv } from "vite";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
@@ -22,7 +23,20 @@ try {
       const req = route.request(),
         path = new URL(req.url()).pathname;
       let json = [];
-      if (path.endsWith("/acceso_skonwak")) json = role;
+      if (path.endsWith("/registrar_salida")) json = true;
+      if (path.endsWith("/historial_seguridad"))
+        json = [
+          {
+            id: 1,
+            fecha: new Date().toISOString(),
+            evento: "autorizar",
+            resultado: "Confirmado",
+            token: "NEVER_EXPORT",
+            anterior: { rol: "consulta", password: "NEVER_EXPORT" },
+          },
+        ];
+      if (path.endsWith("/acceso_skonwak") || path.endsWith("/validar_ingreso"))
+        json = role;
       if (path.endsWith("/mis_fincas"))
         json = [
           { id_finca: 1, rol: role },
@@ -90,6 +104,11 @@ try {
       await page.getByLabel("Finca de trabajo").selectOption("2");
       await page.getByRole("heading", { name: "Bosque" }).waitFor();
       assert.equal(await parcel.count(), 0);
+      await page.context().setOffline(true);
+      await page.getByText("Sesión bloqueada").waitFor();
+      assert.equal(await page.getByText(/Bosque/).count(), 0);
+      await page.context().setOffline(false);
+      await page.getByRole("heading", { name: "Bosque" }).waitFor();
       continue;
     }
     page.on("dialog", (d) => d.accept());
@@ -115,6 +134,20 @@ try {
       .getByRole("button", { name: "Hacer administrador de finca" })
       .waitFor();
     assert.equal(users[1].rol, "consulta");
+    await page.getByRole("button", { name: "Menú" }).click();
+    await page.locator('a[href="/administracion/seguridad"]').click();
+    await page.getByText(/autorizar · Confirmado/).waitFor();
+    const downloading = page.waitForEvent("download");
+    await page.getByText("Descargar página JSON").click();
+    const json = await readFile(await (await downloading).path(), "utf8");
+    assert.match(json, /consulta/);
+    assert.doesNotMatch(json, /NEVER_EXPORT/);
+    await page.evaluate(() =>
+      sessionStorage.setItem("bf:last:mock", String(Date.now() - 14 * 60000)),
+    );
+    await page.getByRole("alertdialog").waitFor();
+    await page.getByText("Continuar", { exact: true }).click();
+    await page.getByRole("alertdialog").waitFor({ state: "hidden" });
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
