@@ -13,10 +13,12 @@ import {
   Menu,
   Printer,
   RefreshCw,
+  Users,
 } from "lucide-vue-next";
 import { pages } from "./router";
 import {
   demo,
+  admin,
   user,
   error,
   busy,
@@ -38,6 +40,11 @@ const open = ref(false),
     Layers,
   ];
 const print = () => window.print();
+const view = ref<{ reload?: () => void }>();
+function updateView() {
+  if (view.value?.reload) view.value.reload();
+  else run(refresh);
+}
 let timer: number;
 onMounted(
   () =>
@@ -64,6 +71,12 @@ onUnmounted(() => clearInterval(timer));
           @click="open = false"
           ><component :is="icons[i]" :size="19" />{{ name }}</RouterLink
         >
+        <div v-if="admin" class="mt-4 border-t border-gray-200 pt-4">
+          <small>ADMINISTRACIÓN</small>
+          <RouterLink to="/administracion/usuarios" @click="open = false"
+            ><Users :size="19" />Usuarios</RouterLink
+          >
+        </div>
       </nav>
       <footer>
         <p>{{ user }}</p>
@@ -89,13 +102,19 @@ onUnmounted(() => clearInterval(timer));
             >{{ demo ? "DEMO LOCAL" : "BIOFINCA SKÖNWAK" }} ·
             {{ today() }}</small
           >
-          <h1>{{ pages[String($route.name)] }}</h1>
+          <h1>
+            {{
+              $route.name === "usuarios"
+                ? "Administración de usuarios"
+                : pages[String($route.name)]
+            }}
+          </h1>
         </div>
         <button
           class="soft"
           aria-label="Actualizar"
           :disabled="busy"
-          @click="run(refresh)"
+          @click="updateView"
         >
           <RefreshCw :size="18" />
         </button>
@@ -106,7 +125,9 @@ onUnmounted(() => clearInterval(timer));
       <p v-if="demo" class="notice">
         Datos de ejemplo · Los cambios se descartan al recargar o salir.
       </p>
-      <RouterView v-if="loaded" :key="$route.fullPath" />
+      <RouterView v-if="loaded" :key="$route.fullPath" v-slot="{ Component }"
+        ><component :is="Component" ref="view"
+      /></RouterView>
     </main>
   </div>
   <RouterView v-else />

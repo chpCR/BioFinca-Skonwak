@@ -40,7 +40,13 @@ Los costos se registran directamente en CRC. El retiro se mide en la unidad del 
 4. Después de verificar la cuenta y autorizar la activación, aplicar una sola vez el archivo completo como una transacción en el proyecto correcto. Reemplaza las políticas de las 13 tablas. Si el administrador no está confirmado o cambió el conjunto de fincas, aborta. Las restricciones NOT VALID protegen nuevas escrituras. Revisar los datos históricos antes de validarlas globalmente.
 5. Confirmar que la cuenta de consulta también verificó su correo. Comprobar en sesiones separadas el acceso a las dos fincas, la lectura de los catálogos compartidos y la denegación de escrituras. La consulta no incluye otras fincas. No hay invitaciones automáticas.
 
-## Validación y publicación
+## Administración de usuarios
+
+En /administracion/usuarios, la cuenta titular administra los permisos de consulta de las dos fincas y sus catálogos. Autorizar no envía correo ni crea una contraseña. El estado queda pendiente hasta que Supabase confirme la dirección. Suspender impide nuevas consultas y el próximo refresco de la web cierra la sesión. La cuenta titular está protegida. La demo no ofrece administración.
+
+Para una instalación nueva, después de la migración de integridad y la asignación inicial, aplicar una sola vez supabase/usuarios.local generado con npm run prepare:sql. En la producción actual ya está aplicado. La plantilla versionada es supabase/usuarios.template.sql. Para probar la pantalla con datos simulados, ejecutar node scripts/users-browser.mjs tras compilar con la configuración local.
+
+## Pruebas y despliegue
 
 En la biblioteca, crear primero el insumo y luego su ficha comercial. La cantidad de envases y el precio unitario calculan el presupuesto en CRC. Cuando coinciden las unidades se puede trasladar la compra al formulario de existencias. El inventario cambia únicamente al guardar. Las fichas anteriores conservan sus datos originales.
 

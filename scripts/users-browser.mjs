@@ -1,0 +1,90 @@
+import { preview, loadEnv } from "vite";
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const server = await preview({
+  preview: { host: "127.0.0.1", port: 4184, strictPort: true },
+});
+let browser;
+try {
+  const host = new URL(loadEnv("production", process.cwd()).VITE_SUPABASE_URL)
+    .hostname;
+  browser = await chromium.launch({ channel: "chrome", headless: true });
+  for (const role of ["admin", "consulta"]) {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+    });
+    page.setDefaultTimeout(5000);
+    const users = [
+      { correo: "a@example.org", rol: "admin", activo: true, verificado: true },
+    ];
+    let calls = 0;
+    await page.route("https://**/*", (route) => {
+      const req = route.request(),
+        path = new URL(req.url()).pathname;
+      let json = [];
+      if (path.endsWith("/acceso_skonwak")) json = role;
+      if (path.endsWith("/usuarios_skonwak")) {
+        calls++;
+        json = users;
+      }
+      if (path.endsWith("/gestionar_acceso")) {
+        const { p_correo, p_accion } = req.postDataJSON();
+        if (p_accion === "autorizar")
+          users.push({
+            correo: p_correo,
+            rol: "consulta",
+            activo: true,
+            verificado: false,
+          });
+        else users[1].activo = p_accion === "reactivar";
+      }
+      return route.fulfill({ json });
+    });
+    await page.addInitScript(
+      (key) =>
+        localStorage.setItem(
+          key,
+          JSON.stringify({
+            access_token: "mock",
+            refresh_token: "mock",
+            expires_at: Math.floor(Date.now() / 1000) + 3600,
+            user: { id: "mock", email: "a@example.org" },
+          }),
+        ),
+      "sb-" + host.split(".")[0] + "-auth-token",
+    );
+    await page.goto("http://127.0.0.1:4184/administracion/usuarios");
+    if (role === "consulta") {
+      await page.waitForURL("**/dashboard");
+      assert.equal(calls, 0);
+      assert.equal(
+        await page.locator('a[href="/administracion/usuarios"]').count(),
+        0,
+      );
+      continue;
+    }
+    page.on("dialog", (d) => d.accept());
+    await page.getByText("Protegida").waitFor();
+    await page.getByLabel("Correo electrónico").fill("b@example.org");
+    for (const name of ["Autorizar consulta", "Suspender", "Reactivar"]) {
+      await page.getByRole("button", { name, exact: true }).click();
+      await page
+        .locator("article")
+        .filter({ hasText: "b@example.org" })
+        .getByRole("button", {
+          name: name === "Suspender" ? "Reactivar" : "Suspender",
+        })
+        .waitFor();
+    }
+    assert.equal(users[1].activo, true);
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  console.log("OK · administración móvil y bloqueo de consulta");
+} finally {
+  await browser?.close();
+  server.httpServer.close();
+}

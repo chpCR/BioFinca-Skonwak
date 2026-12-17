@@ -26,6 +26,7 @@ export const user = ref(""),
   busy = ref(false),
   loaded = ref(false);
 export const viewer = ref(false);
+export const admin = ref(false);
 let local: PGlite | undefined;
 export const today = () =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Costa_Rica" }).format(
@@ -71,7 +72,7 @@ export async function init() {
   } = await cloud.auth.getSession();
   if (session) {
     const result = await cloud.rpc("acceso_skonwak");
-    if (result.error || !result.data) {
+    if (result.error || !["admin", "consulta"].includes(result.data)) {
       await cloud.auth.signOut({ scope: "local" });
       throw Error(
         result.error
@@ -80,6 +81,7 @@ export async function init() {
       );
     }
     viewer.value = result.data === "consulta";
+    admin.value = result.data === "admin";
     user.value = session.user.email || "Cuenta";
     await refresh();
   }
@@ -91,6 +93,16 @@ export async function logout() {
 let revision = 0;
 export async function refresh() {
   const current = ++revision;
+  if (!local && user.value) {
+    const result = await cloud!.rpc("acceso_skonwak");
+    if (result.error) throw result.error;
+    if (result.data !== (admin.value ? "admin" : "consulta")) {
+      admin.value = false;
+      loaded.value = false;
+      await logout();
+      return;
+    }
+  }
   const pairs = await Promise.all(
     Object.entries(pk).map(async ([t, id]) => {
       if (local) {

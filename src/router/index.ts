@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
-import { user } from "../composables/store";
+import { user, admin } from "../composables/store";
 import Login from "../views/Login.vue";
 import Workspace from "../views/Workspace.vue";
 export const pages: Record<string, string> = {
@@ -15,6 +15,11 @@ export const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: "/login", component: Login },
+    {
+      path: "/administracion/usuarios",
+      name: "usuarios",
+      component: () => import("../views/Usuarios.vue"),
+    },
     ...Object.keys(pages).map((name) => ({
       name,
       path: "/" + name,
@@ -26,7 +31,8 @@ export const router = createRouter({
 router.beforeEach((to) =>
   !user.value && to.path != "/login"
     ? "/login"
-    : user.value && to.path === "/login"
+    : (to.name === "usuarios" && !admin.value) ||
+        (user.value && to.path === "/login")
       ? "/dashboard"
       : true,
 );

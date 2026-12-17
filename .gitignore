@@ -8,3 +8,4 @@ supabase/snippets/
 *.zip
 .netlify/
 *.local
+client_secret_*.json

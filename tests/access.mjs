@@ -30,6 +30,25 @@ test("Reserva verificada y consulta limitada a dos fincas", async () => {
     await db.exec("rollback;update auth.users set email_confirmed_at=now()");
     await db.exec(sql);
     await db.exec(
+      read("supabase/usuarios.template.sql", "utf8")
+        .replaceAll("{{ADMIN}}", emails[0])
+        .replaceAll("{{CONSULTA}}", emails[1]),
+    );
+    await db.exec("set role authenticated");
+    const manage = (email, action) =>
+      db.query("select public.gestionar_acceso($1,$2)", [email, action]);
+    const list = () => db.query("select * from public.usuarios_skonwak()");
+    assert.equal((await list()).rows.length, 2);
+    await assert.rejects(manage(emails[0], "suspender"), /protegida/);
+    await manage(" C@example.org ", "autorizar");
+    assert.equal((await list()).rows[2].verificado, false);
+    await assert.rejects(manage("c@example.org", "autorizar"), /ya figura/);
+    await manage(emails[1], "suspender");
+    await db.exec("set demo.uid='00000000-0000-0000-0000-000000000002'");
+    assert.equal((await db.query("select * from fincas")).rows.length, 0);
+    await db.exec("set demo.uid='00000000-0000-0000-0000-000000000001'");
+    await manage(emails[1], "reactivar");
+    await db.exec(
       "set role authenticated;insert into fincas(nombre,ubicacion,area_total_ha,responsable) values ('Privada','A',1,'Y')",
     );
     await db.exec(
@@ -38,6 +57,15 @@ test("Reserva verificada y consulta limitada a dos fincas", async () => {
     await db.exec("set demo.uid='00000000-0000-0000-0000-000000000002'");
     assert.equal((await db.query("select * from fincas")).rows.length, 2);
     assert.equal((await db.query("select * from lotes")).rows.length, 1);
+    await assert.rejects(list(), /Solo administración/);
+    await assert.rejects(
+      manage("d@example.org", "autorizar"),
+      /Solo administración/,
+    );
+    await assert.rejects(
+      db.query("select * from skonwak_privado.accesos"),
+      /permission/,
+    );
     assert.equal(
       (await db.query("update fincas set nombre='X' returning nombre")).rows
         .length,

@@ -11,6 +11,12 @@ if (
 const acl = read("acceso.template.sql")
   .replaceAll("{{ADMIN}}", admin)
   .replaceAll("{{CONSULTA}}", viewer);
+writeFileSync(
+  "supabase/usuarios.local",
+  read("usuarios.template.sql")
+    .replaceAll("{{ADMIN}}", admin)
+    .replaceAll("{{CONSULTA}}", viewer),
+);
 const sql = read("migrations/202612160001_integridad.sql");
 if (!sql.trimEnd().endsWith("commit;")) throw Error("Transacción incompleta");
 writeFileSync(

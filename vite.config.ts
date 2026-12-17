@@ -11,6 +11,7 @@ export default defineConfig({
         ".env.*",
         "*.{crt,pem}",
         "**/*.local",
+        "**/client_secret_*.json",
         "**/.git/**",
         "**/.temp/**",
         "**/*.zip",

@@ -1,3 +1,4 @@
+set time zone 'America/Costa_Rica';
 create role anon;
 create role authenticated;
 create schema auth;
