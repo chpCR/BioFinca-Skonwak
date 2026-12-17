@@ -23,6 +23,9 @@ import {
   error,
   busy,
   viewer,
+  fincasDisponibles,
+  fincaActual,
+  seleccionarFinca,
   logout,
   refresh,
   run,
@@ -81,7 +84,13 @@ onUnmounted(() => clearInterval(timer));
       <footer>
         <p>{{ user }}</p>
         <small>{{
-          demo ? "Demo temporal" : viewer ? "Solo consulta" : "Administración"
+          demo
+            ? "Demo temporal"
+            : admin
+              ? "Administrador general"
+              : viewer
+                ? "Consulta por finca"
+                : "Administrador de finca"
         }}</small><button class="soft" @click="logout">
           <LogOut :size="16" /> Salir
         </button>
@@ -125,7 +134,44 @@ onUnmounted(() => clearInterval(timer));
       <p v-if="demo" class="notice">
         Datos de ejemplo · Los cambios se descartan al recargar o salir.
       </p>
-      <RouterView v-if="loaded" :key="$route.fullPath" v-slot="{ Component }"
+      <div
+        v-if="loaded && !demo && $route.name !== 'usuarios'"
+        class="flex items-end flex-wrap gap-3"
+      >
+        <label class="grow"
+          >Finca de trabajo<select
+            :value="fincaActual"
+            @change="
+              seleccionarFinca(
+                Number(($event.target as HTMLSelectElement).value),
+              );
+              $router.replace($route.path);
+            "
+          >
+            <option v-if="admin" :value="0">Todas las fincas</option>
+            <option
+              v-for="f in fincasDisponibles"
+              :key="f.id_finca"
+              :value="f.id_finca"
+            >
+              {{ f.nombre }} · #{{ f.id_finca }}
+            </option>
+          </select></label
+        >
+        <p class="soft rounded-lg p-3">
+          {{
+            admin
+              ? "Administrador general"
+              : viewer
+                ? "Solo consulta"
+                : "Administrador de finca"
+          }}
+        </p>
+      </div>
+      <RouterView
+        v-if="loaded"
+        :key="$route.fullPath + ':' + fincaActual + ':' + viewer"
+        v-slot="{ Component }"
         ><component :is="Component" ref="view"
       /></RouterView>
     </main>

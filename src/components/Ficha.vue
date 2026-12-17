@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { data, find, money, viewer, type Row } from "../composables/store";
+import {
+  data,
+  find,
+  money,
+  viewer,
+  admin,
+  demo,
+  type Row,
+} from "../composables/store";
 const props = defineProps<{ r: Row }>();
 const emit = defineEmits<{ edit: [table: string, record: Row] }>();
 const product = computed(() => find("bioinsumos", props.r.id_bioinsumo));
@@ -46,7 +54,7 @@ function stock() {
     <div class="line mt-4" v-for="p in targets" :key="p.id_receta_plaga">
       {{ p.plaga_o_patogeno }} <i>{{ p.nombre_cientifico_plaga }}</i>
       <button
-        v-if="!viewer"
+        v-if="!viewer && (admin || demo || r.id_finca)"
         class="soft"
         @click="emit('edit', 'receta_plagas_objetivo', p)"
       >
@@ -93,17 +101,19 @@ function stock() {
     </div>
     <div v-if="!viewer" class="flex flex-wrap gap-2">
       <button @click="stock" :disabled="!valid">Registrar existencias</button>
-      <button class="soft" @click="emit('edit', 'recetas_bioinsumo', r)">
-        Editar ficha
-      </button>
-      <button
-        class="soft"
-        @click="
-          emit('edit', 'receta_plagas_objetivo', { id_receta: r.id_receta })
-        "
-      >
-        Agregar referencia
-      </button>
+      <template v-if="admin || demo || r.id_finca">
+        <button class="soft" @click="emit('edit', 'recetas_bioinsumo', r)">
+          Editar ficha
+        </button>
+        <button
+          class="soft"
+          @click="
+            emit('edit', 'receta_plagas_objetivo', { id_receta: r.id_receta })
+          "
+        >
+          Agregar referencia
+        </button>
+      </template>
     </div>
   </article>
 </template>

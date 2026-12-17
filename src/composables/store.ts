@@ -27,6 +27,30 @@ export const user = ref(""),
   loaded = ref(false);
 export const viewer = ref(false);
 export const admin = ref(false);
+type Permiso = { id_finca: number; rol: "administrador_finca" | "consulta" };
+export const fincasDisponibles = ref<Row[]>([]);
+export const fincaActual = ref(0);
+export const permisos = ref<Permiso[]>([]);
+let records: Record<string, Row[]> = {};
+export function seleccionarFinca(id: number) {
+  if (
+    !admin.value &&
+    !demo.value &&
+    !permisos.value.some((p) => p.id_finca === id)
+  )
+    return;
+  fincaActual.value = id;
+  viewer.value =
+    !admin.value &&
+    !demo.value &&
+    permisos.value.find((p) => p.id_finca === id)?.rol !==
+      "administrador_finca";
+  for (const table of Object.keys(pk)) {
+    data[table] = records[table].filter(
+      (r) => !id || r.id_finca == null || r.id_finca === id,
+    );
+  }
+}
 let local: PGlite | undefined;
 export const today = () =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Costa_Rica" }).format(
@@ -72,7 +96,10 @@ export async function init() {
   } = await cloud.auth.getSession();
   if (session) {
     const result = await cloud.rpc("acceso_skonwak");
-    if (result.error || !["admin", "consulta"].includes(result.data)) {
+    if (
+      result.error ||
+      !["admin", "administrador_finca", "consulta"].includes(result.data)
+    ) {
       await cloud.auth.signOut({ scope: "local" });
       throw Error(
         result.error
@@ -93,14 +120,20 @@ export async function logout() {
 let revision = 0;
 export async function refresh() {
   const current = ++revision;
+  let grants: Permiso[] = [];
   if (!local && user.value) {
     const result = await cloud!.rpc("acceso_skonwak");
     if (result.error) throw result.error;
-    if (result.data !== (admin.value ? "admin" : "consulta")) {
+    if (!result.data || admin.value !== (result.data === "admin")) {
       admin.value = false;
       loaded.value = false;
       await logout();
       return;
+    }
+    if (!admin.value) {
+      const response = await cloud!.rpc("mis_fincas");
+      if (response.error) throw response.error;
+      grants = response.data;
     }
   }
   const pairs = await Promise.all(
@@ -130,13 +163,32 @@ export async function refresh() {
     }),
   );
   if (current === revision) {
-    Object.assign(data, Object.fromEntries(pairs));
+    records = Object.fromEntries(pairs);
+    permisos.value = grants;
+    fincasDisponibles.value = records.fincas;
+    const selected = records.fincas.some(
+      (f) => f.id_finca === fincaActual.value,
+    )
+      ? fincaActual.value
+      : 0;
+    const id =
+      admin.value || demo.value
+        ? selected
+        : selected || records.fincas[0]?.id_finca;
+    if (!admin.value && !demo.value && !grants.some((p) => p.id_finca === id)) {
+      loaded.value = false;
+      await logout();
+      return;
+    }
+    seleccionarFinca(id);
     loaded.value = true;
   }
 }
 export async function save(t: string, row: Row, id?: number) {
   if (viewer.value) throw Error("Cuenta de consulta");
   if (!Object.hasOwn(pk, t)) throw Error("Tabla inválida");
+  if (!local && !id && fincaActual.value && t !== "fincas")
+    row = { ...row, id_finca: fincaActual.value };
   if (local) {
     const keys = Object.keys(row);
     if (keys.some((k) => !/^[a-z_0-9]+$/.test(k)))

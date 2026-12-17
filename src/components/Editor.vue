@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, reactive } from "vue";
 import {
   pk,
+  fincaActual,
   find,
   run,
   save,
@@ -19,6 +20,7 @@ const t = props.table,
   id = props.record[pk[t]];
 const dialog = ref<HTMLDialogElement>();
 const r = reactive<Row>({
+  id_finca: fincaActual.value || undefined,
   costo_materiales_crc: 0,
   costo_labor_crc: 0,
   profundidad_cm: 20,

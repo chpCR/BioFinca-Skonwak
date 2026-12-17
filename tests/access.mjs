@@ -77,6 +77,110 @@ test("Reserva verificada y consulta limitada a dos fincas", async () => {
       ),
       /row-level security/,
     );
+    await db.exec(
+      "reset role; set demo.uid='00000000-0000-0000-0000-000000000001'",
+    );
+    await run("supabase/roles_finca.sql");
+    await db.exec("set role authenticated");
+    const switchTo = (n) =>
+      db.exec("set demo.uid='00000000-0000-0000-0000-00000000000" + n + "'");
+    const grant = (email, f, role, action = "autorizar") =>
+      db.query("select gestionar_acceso($1,$2,$3,$4)", [
+        email,
+        action,
+        f,
+        role,
+      ]);
+    const query = async (sql) => (await db.query(sql)).rows;
+    assert.equal((await query("select * from fincas")).length, 3);
+    await assert.rejects(grant(emails[0], 1, "consulta"), /protegida/);
+    await assert.rejects(grant(emails[1], 1, "admin"), /inválido/);
+    await grant(emails[1], 1, "administrador_finca", "cambiar");
+    await grant("c@example.org", 1, "administrador_finca", "cambiar");
+    await grant("d@example.org", 2, "consulta");
+    await db.exec(
+      "insert into lotes(id_finca,codigo_lote,nombre,area_m2) values(2,'C','C',15)",
+    );
+    await db.exec(
+      "insert into cultivos(nombre_comun,id_finca) values('Reservado',2)",
+    );
+    await switchTo(2);
+    assert.equal((await query("select * from fincas")).length, 2);
+    assert.equal((await query("select * from cultivos")).length, 1);
+    await assert.rejects(list(), /Solo administración/);
+    await assert.rejects(
+      grant("x@example.org", 1, "consulta"),
+      /Solo administración/,
+    );
+    await assert.rejects(
+      db.exec(
+        "insert into fincas(nombre,ubicacion,area_total_ha,responsable) values('X','Y',2,'Z')",
+      ),
+      /row-level/,
+    );
+    await assert.rejects(
+      db.exec(
+        "insert into lotes(id_finca,codigo_lote,nombre,area_m2) values(2,'Y','Y',100)",
+      ),
+      /permiso/,
+    );
+    assert.equal(
+      (await query("update lotes set nombre='OK' returning id_lote")).length,
+      1,
+    );
+    await db.exec(
+      "insert into cultivos(nombre_comun,id_finca) values('Cacao',1)",
+    );
+    await assert.rejects(
+      db.exec(
+        "insert into ciclos_cultivo(id_lote,id_cultivo,fecha_siembra) values(1,1,current_date)",
+      ),
+      /otra finca/,
+    );
+    await assert.rejects(
+      db.exec(
+        "insert into ciclos_cultivo(id_lote,id_cultivo,fecha_siembra,id_finca) values(3,2,current_date,1)",
+      ),
+      /incorrecta/,
+    );
+    await db.exec(
+      "insert into ciclos_cultivo(id_lote,id_cultivo,fecha_siembra) values(1,2,current_date)",
+    );
+    await db.exec(
+      "insert into bioinsumos(nombre,categoria,unidad_medida,id_finca) values('Mineral','BIOINSUMO','L',1)",
+    );
+    await db.exec(
+      "insert into lotes_bioinsumo(id_finca,id_bioinsumo,codigo_batch,fecha_preparacion,cantidad_producida) values(1,1,'Z',current_date,10)",
+    );
+    await db.exec(
+      "insert into aplicaciones(id_ciclo,id_batch,dosis_aplicada,responsable) select id_ciclo,1,2,'Test' from ciclos_cultivo",
+    );
+    assert.equal(
+      (await query("select cantidad_disponible from lotes_bioinsumo"))[0]
+        .cantidad_disponible,
+      "8.00",
+    );
+    await db.exec(
+      "insert into analisis_suelo(id_finca,id_lote,fecha_muestreo,responsable_muestreo) values(1,1,current_date,'X'); insert into detalle_parametros_suelo(id_analisis,categoria,parametro,valor_numerico) values(1,'QUIMICO','pH',6)",
+    );
+    await switchTo(1);
+    await grant(emails[1], 1, "administrador_finca", "suspender");
+    await switchTo(2);
+    assert.deepEqual(await query("select id_finca from fincas"), [
+      { id_finca: 2 },
+    ]);
+    for (const t of [
+      "aplicaciones",
+      "ciclos_cultivo",
+      "analisis_suelo",
+      "detalle_parametros_suelo",
+      "bioinsumos",
+      "lotes_bioinsumo",
+    ])
+      assert.equal((await query("select * from " + t)).length, 0);
+    await switchTo(1);
+    await grant(emails[1], 1, "administrador_finca", "reactivar");
+    assert.equal((await query("select * from aplicaciones")).length, 1);
   } finally {
     await db.close();
   }

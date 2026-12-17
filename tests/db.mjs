@@ -21,7 +21,32 @@ test("13 tablas, permisos, saldos y trazabilidad", async () => {
       ),
       13,
     );
-    assert.equal(await val("select costo_crc from aplicaciones"), "12900.00");
+    const tables = await db.query(
+      "select tablename from pg_tables where schemaname='public' order by tablename",
+    );
+    for (const { tablename } of tables.rows) {
+      const count = await val(
+        `select count(distinct (to_jsonb(t)-'created_at'-'propietario'-(select a.attname::text from pg_index i join pg_attribute a on a.attrelid=i.indrelid and a.attnum=i.indkey[0] where i.indisprimary and i.indrelid='public.${tablename}'::regclass)))::int from public.${tablename} t`,
+      );
+      console.log(tablename, count);
+      assert.ok(count >= 5, tablename);
+    }
+    assert.equal(
+      await val(
+        "select count(*)::int from aplicaciones a join ciclos_cultivo c using(id_ciclo) join lotes l using(id_lote) join lotes_bioinsumo b using(id_batch) where b.id_finca<>l.id_finca",
+      ),
+      0,
+    );
+    assert.equal(
+      await val(
+        "select count(*)::int from lotes_bioinsumo b where cantidad_producida-cantidad_disponible<>coalesce((select sum(dosis_aplicada) from aplicaciones a where a.id_batch=b.id_batch),0)",
+      ),
+      0,
+    );
+    assert.equal(
+      await val("select costo_crc from aplicaciones where id_aplicacion=1"),
+      "12900.00",
+    );
     const apply = (n) =>
       db.exec(
         "insert into aplicaciones(id_ciclo,id_batch,dosis_aplicada,responsable) values(1,1," +
@@ -43,7 +68,7 @@ test("13 tablas, permisos, saldos y trazabilidad", async () => {
     );
     await apply(34);
     assert.equal(
-      await val("select estado_batch from lotes_bioinsumo"),
+      await val("select estado_batch from lotes_bioinsumo where id_batch=1"),
       "AGOTADO",
     );
     await db.exec(

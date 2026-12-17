@@ -42,9 +42,13 @@ Los costos se registran directamente en CRC. El retiro se mide en la unidad del 
 
 ## Administración de usuarios
 
-En /administracion/usuarios, la cuenta titular administra los permisos de consulta de las dos fincas y sus catálogos. Autorizar no envía correo ni crea una contraseña. El estado queda pendiente hasta que Supabase confirme la dirección. Suspender impide nuevas consultas y el próximo refresco de la web cierra la sesión. La cuenta titular está protegida. La demo no ofrece administración.
+En /administracion/usuarios la cuenta titular tiene administración general, crea fincas y asigna un rol por correo y finca. Cada finca admite múltiples administradores y lectores. Para dar permisos sobre otra finca, repetir la asignación con el mismo correo. El cambio o la suspensión de un permiso afecta únicamente a esa finca. La cuenta general está protegida y la demo no ofrece administración.
 
-Para una instalación nueva, después de la migración de integridad y la asignación inicial, aplicar una sola vez supabase/usuarios.local generado con npm run prepare:sql. En la producción actual ya está aplicado. La plantilla versionada es supabase/usuarios.template.sql. Para probar la pantalla con datos simulados, ejecutar node scripts/users-browser.mjs tras compilar con la configuración local.
+El administrador de finca registra datos y edita los campos permitidos en su finca y sus lotes. Consulta por finca permite leer y exportar. El selector de finca de trabajo ajusta la vista y las operaciones disponibles. Los catálogos sin finca son compartidos y solo los edita la cuenta general. Para crear registros privados de catálogo, elegir primero una finca. El inventario y las aplicaciones siguen sujetos a sus controles de integridad.
+
+Asignar permisos no envía correo ni crea una contraseña. El estado queda pendiente hasta que Supabase confirme la dirección. Si Google OAuth está en pruebas, comprobar también los usuarios de prueba en Google Cloud. La base aplica cada cambio al consultar y la pantalla actualiza los permisos al refrescar. Si se suspenden todos los permisos, la web cierra la sesión en la siguiente actualización.
+
+Para una instalación nueva, después de la migración de integridad y la asignación inicial, aplicar una sola vez supabase/usuarios.local generado con npm run prepare:sql y luego supabase/roles_finca.sql. En la producción actual ya están aplicados. La plantilla versionada es supabase/usuarios.template.sql. Para probar la pantalla con datos simulados, ejecutar node scripts/users-browser.mjs tras compilar con la configuración local.
 
 ## Pruebas y despliegue
 

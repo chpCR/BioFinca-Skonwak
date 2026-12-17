@@ -6,6 +6,8 @@ import {
   find,
   demo,
   viewer,
+  admin,
+  fincaActual,
   run,
   save,
   refresh,
@@ -28,7 +30,7 @@ function report() {
       origen: demo.value ? "DEMO" : "Supabase",
       fecha: new Date().toISOString(),
       seccion: page,
-      finca: farm.value || null,
+      finca: fincaActual.value || farm.value || null,
       parcela: lot.value || null,
       moneda: "CRC",
       registros: rows,
@@ -228,7 +230,11 @@ function transition(b: Row, state: string) {
 </script>
 <template>
   <div class="flex flex-wrap gap-2" v-if="!viewer && actions[page]">
-    <button v-for="t in actions[page]" :key="t" @click="edit(t)">
+    <button
+      v-for="t in actions[page].filter((t) => t !== 'fincas' || admin || demo)"
+      :key="t"
+      @click="edit(t)"
+    >
       <Plus :size="16" />{{ names[t] }}
     </button>
   </div>
@@ -242,9 +248,12 @@ function transition(b: Row, state: string) {
   <p role="status" v-if="message">{{ message }}</p>
   <div
     class="flex flex-wrap gap-3"
-    v-if="!['dashboard', 'recetas'].includes(page)"
+    v-if="
+      !['dashboard', 'recetas'].includes(page) &&
+      (demo || page !== 'biofabrica')
+    "
   >
-    <label
+    <label v-if="demo"
       >Finca<select v-model="farm" @change="lot = 0">
         <option :value="0">Todas las fincas</option>
         <option v-for="x in d.fincas" :value="x.id_finca">
